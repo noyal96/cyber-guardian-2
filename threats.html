@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Threats</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <marquee direction="left" loop="infinite" bgcolor="skyblue" style="color:black; font-size:20px; font-weight:bold;">
+    Learn about online threats and how to stay safe!
+  </marquee>
+
+  <div class="container">
+    <img src="team logo.png" alt="Cyber Guardian" height="180px" width="180px" style="display:block; margin:0 auto 20px;">
+    <h2 style="font-family:'Orbitron',sans-serif; color:#b7f5ff; letter-spacing:1px;">
+      Choose a threat below to start the challenge
+    </h2>
+
+    <div id="player-panel" style="margin-bottom:16px; text-align:center;">
+      <label for="username" style="font-weight:bold; color:#fff;">Username:</label>
+      <input id="username" type="text" placeholder="Enter your name" style="padding:6px; width:160px; margin-left:8px;">
+      <button id="save-name" style="margin-left:8px;">Save</button>
+      <button id="new-player" style="margin-left:8px; display:none;">New Player</button>
+    </div>
+    <p id="welcome" style="color:#fff; margin-bottom:18px;"></p>
+
+    <button onclick="gotoQuiz('password.html')">Password</button>
+    <button onclick="gotoQuiz('privacy.html')">Privacy</button>
+    <button onclick="gotoQuiz('bullying.html')">Bullying</button>
+    <button onclick="gotoQuiz('phising.html')">Phishing</button>
+
+    <div id="scoreboard" style="margin-top:24px; color:#fff;"></div>
+
+    <button class="back-btn" onclick="location.href='index.html'" style="margin-top:20px;">Back</button>
+  </div>
+  <script>
+    const usernameInput = document.getElementById('username');
+    const saveNameBtn = document.getElementById('save-name');
+    const newPlayerBtn = document.getElementById('new-player');
+    const welcome = document.getElementById('welcome');
+    const scoreboard = document.getElementById('scoreboard');
+
+    function getUsername() {
+      return localStorage.getItem('username') || '';
+    }
+
+    function saveUsername() {
+      const name = usernameInput.value.trim();
+      if (!name) {
+        alert('Please enter a username.');
+        return;
+      }
+      localStorage.setItem('username', name);
+      renderPlayer();
+    }
+
+    function newPlayer() {
+      localStorage.removeItem('username');
+      usernameInput.value = '';
+      renderPlayer();
+    }
+
+    function getScores() {
+      const stored = localStorage.getItem('quizScores');
+      if (!stored) return [];
+      try {
+        return JSON.parse(stored) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderPlayer() {
+      const name = getUsername();
+      if (name) {
+        welcome.textContent = 'Hello ' + name + ', choose a threat to start.';
+        usernameInput.style.display = 'none';
+        saveNameBtn.style.display = 'none';
+        newPlayerBtn.style.display = 'inline-block';
+      } else {
+        welcome.textContent = 'Please enter a username to start.';
+        usernameInput.style.display = 'inline-block';
+        saveNameBtn.style.display = 'inline-block';
+        newPlayerBtn.style.display = 'none';
+      }
+    }
+
+    function renderScoreboard() {
+      const scores = getScores();
+      if (!scores.length) {
+        scoreboard.innerHTML = '<h3>Scoreboard</h3><p>No scores yet.</p>';
+        return;
+      }
+      const sorted = scores.slice().sort((a, b) => b.score - a.score);
+      const rows = sorted.map((entry, index) =>
+        '<li>' + (index + 1) + '. ' + entry.name + ' - ' + entry.score + ' points</li>'
+      ).join('');
+      scoreboard.innerHTML = '<h3>Scoreboard</h3><ol>' + rows + '</ol>';
+    }
+
+    function gotoQuiz(url) {
+      if (!getUsername()) {
+        alert('Enter your username first.');
+        return;
+      }
+      location.href = url;
+    }
+
+    saveNameBtn.addEventListener('click', saveUsername);
+    newPlayerBtn.addEventListener('click', newPlayer);
+    renderPlayer();
+    renderScoreboard();
+  </script>
+</body>
+</html>

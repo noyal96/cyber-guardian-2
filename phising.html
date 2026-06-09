@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Phishing Patrol</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<marquee  direction="left" loop="infinite" bgcolor="skyblue"  style="color:black ; font-size:20px; font-weight:bold;" >Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Learn about online threats and how to stay safe!
+
+</marquee>
+<body>
+<img src="team logo.png" alt="Logo" class="logo">
+<div id="quiz"></div>
+<p id="msg"></p>
+<p id="score"></p>
+<script>
+const username = localStorage.getItem('username');
+if (!username) {
+  location.href = 'threats.html';
+}
+const quiz = document.getElementById("quiz");
+const msg = document.getElementById("msg");
+const scoreDisplay = document.getElementById("score");
+let i = 0;
+let score = 0;
+const passScore = 200;
+const answers = [];
+const data = [
+  {q:`URGENT! Your PayPal limited! Click link now.`, opts:["Mark as THREAT","Mark SAFE","Ignore","Escalate"], ans:0, explanation:"This is a phishing message; urgent login demands are not safe."},
+  {q:`Amazon asks password via email.`, opts:["Safe","Phishing","Ignore","Forward"], ans:1, explanation:"Legitimate companies never ask passwords by email."},
+  {q:`Bank link asking login urgently`, opts:["Legit","Fake","Ignore","Reply"], ans:1, explanation:"Urgent login requests are usually fake."},
+  {q:`Lottery email win`, opts:["Real","Fake","Respond","Share"], ans:1, explanation:"Unexpected lottery winnings are almost always a scam."},
+  {q:`Unknown sender asking OTP`, opts:["Safe","Fake","Send","Ignore"], ans:1, explanation:"Do not share OTPs to protect your account."}
+];
+function load(){
+  const q = data[i];
+  const sel = answers[i];
+  quiz.innerHTML = `<h3>Player: ${username}</h3><h3>Question ${i+1} of ${data.length}</h3><p>${q.q}</p>` +
+    q.opts.map((o,j)=>`<button ${sel!=null?"disabled":""} class="${sel==null?"":j===q.ans?"correct":j===sel?"wrong":""}" onclick="choose(${j})">${o}</button>`).join("<br>");
+  scoreDisplay.textContent = "Points: " + score;
+  msg.textContent = sel==null?"": sel===q.ans?"Correct! Good choice.":"Wrong. "+q.explanation;
+}
+function saveResult() {
+  const stored = localStorage.getItem('quizScores');
+  const scores = stored ? JSON.parse(stored) : [];
+  scores.push({ name: username, score: score });
+  localStorage.setItem('quizScores', JSON.stringify(scores));
+}
+function choose(j){
+  if (answers[i] != null) return;
+  answers[i] = j;
+  if (j === data[i].ans) {
+    score += 50;
+  } else {
+    score -= 50;
+  }
+  load();
+  if (i === data.length - 1) {
+    saveResult();
+    msg.textContent += " " + (score >= passScore ? "You passed the level!" : "You did not pass the level.");
+    msg.textContent += " Need 200 points to pass.";
+    setTimeout(function(){ location.href = 'threats.html'; }, 2500);
+  }
+}
+function next(){if(i<data.length-1){i++; load();}}
+function prev(){if(i>0){i--; load();}}
+load();
+</script>
+<div class="nav">
+  <button  class="nav-btn" onclick="prev()">Previous</button>
+  <button class="nav-btn" onclick="next()">Next</button><br><br>
+  <button class="back-btn" onclick="location.href='threats.html'">Back To Threats</button>
+
+</div>
+</body>
+</html>
